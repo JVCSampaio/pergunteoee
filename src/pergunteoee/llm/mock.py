@@ -107,7 +107,38 @@ def _sql_for(question: str) -> str:
             "ROUND(AVG(qualidade), 4) AS qualidade "
             "FROM vw_oee GROUP BY linha ORDER BY linha"
         )
-    return "SELECT linha, ROUND(AVG(oee), 4) AS oee_medio FROM vw_oee GROUP BY linha ORDER BY linha"
+    if any(token in folded for token in _DOMAIN):
+        return (
+            "SELECT linha, ROUND(AVG(oee), 4) AS oee_medio "
+            "FROM vw_oee GROUP BY linha ORDER BY linha"
+        )
+    # Outside the factory's vocabulary the mock has no rule. Answering OEE to "qual o
+    # salário?" would look like an answer; returning no SQL makes the agent refuse.
+    return NO_RULE
+
+
+NO_RULE = "SEM_REGRA"
+_DOMAIN = (
+    "oee",
+    "linha",
+    "produc",
+    "produt",
+    "turno",
+    "meta",
+    "parada",
+    "refugo",
+    "motivo",
+    "capacidade",
+    "qualidade",
+    "disponib",
+    "performance",
+    "fabrica",
+    "semana",
+    "categoria",
+    "registro",
+    "minuto",
+    "eficien",
+)
 
 
 def _explain(user: str) -> str:
