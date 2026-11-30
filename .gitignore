@@ -14,3 +14,9 @@ eval/resultados.json
 .streamlit/secrets.toml
 .env
 .DS_Store
+public/demo/
+node_modules/
+dist/
+.angular/
+test-results/
+playwright-report/
