@@ -1,0 +1,2 @@
+# Streamlit Community Cloud instala daqui: o próprio pacote, com as dependências do pyproject.toml.
+-e .
