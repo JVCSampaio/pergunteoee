@@ -10,17 +10,9 @@ import streamlit as st
 from pergunteoee.agent.loop import AgentResult, answer_question
 from pergunteoee.config import database_path, env, llm_provider_name
 from pergunteoee.db import Database, ensure_database
+from pergunteoee.examples import EXAMPLES
 from pergunteoee.llm import build_provider
 from pergunteoee.llm.base import LLMClient
-
-EXAMPLES = (
-    "Qual é o OEE médio de cada linha?",
-    "Como ficam disponibilidade, performance e qualidade por linha?",
-    "Quanto cada linha produziu em relação à meta?",
-    "Quais motivos de parada somaram mais minutos?",
-    "Qual produto teve mais refugo?",
-    "Os dados são reais?",
-)
 
 _RATIO_MARKERS = ("oee", "disponib", "performance", "qualidade", "atingimento", "taxa")
 

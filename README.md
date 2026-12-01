@@ -2,6 +2,12 @@
 
 Agente que responde perguntas em português sobre produção industrial: OEE, produção versus meta e paradas de linha.
 
+**Demonstração sem instalar:** [jvcsampaio.github.io/pergunteoee](https://jvcsampaio.github.io/pergunteoee/) (DuckDB roda no seu navegador; o SQL vem das regras do modo demonstração). Mesma família visual do [OpsAtlas](https://jvcsampaio.github.io/opsatlas/), o assistente de POPs da linha.
+
+![Planta: disponibilidade × performance × qualidade = OEE, e as quatro linhas](docs/web-planta.png)
+
+![Resposta com destaque, gráfico, tabela e o SQL validado](docs/web-resposta.png)
+
 Projeto de portfólio de João Vitor Sampaio (Rio de Janeiro). A motivação é o acompanhamento desses indicadores em fábrica de panificação. A base deste repositório é sintética. Nenhum número daqui saiu de um sistema real, e o texto não cita resultado de fábrica nenhuma.
 
 ## O problema
@@ -59,6 +65,18 @@ A capacidade nominal é da linha, não de cada produto. O ritmo sorteado não é
 `make data` ou a primeira abertura do aplicativo gera `data/pergunteoee.duckdb`. Esse arquivo não entra no git.
 
 ## Como executar
+
+Interface web (Angular) com a API (FastAPI):
+
+```bash
+uv sync --all-groups
+uv run uvicorn pergunteoee.api:create_app --factory --port 8010
+cd web && npm ci && npm start   # http://127.0.0.1:4210
+```
+
+A demo estática, a mesma do GitHub Pages: `npm run demo-data && npm run start:demo`. Um teste de navegador confere que os 36 casos exportados dão o mesmo SQL, as mesmas linhas e o mesmo gráfico no navegador e no Python.
+
+Interface Streamlit, a versão original:
 
 Python 3.11 ou mais novo. O CI usa 3.12. [uv](https://docs.astral.sh/uv/) instala as dependências a partir do `uv.lock`.
 
@@ -131,7 +149,7 @@ O GitHub Actions roda o mesmo script com `--provider mock`. Esse passo só verif
 
 - SQL válido ainda pode responder a pergunta errada. O validador não entende a intenção.
 - Só existe uma nova tentativa.
-- O gráfico é uma heurística. Série com categoria e data ao mesmo tempo, ou mais de 40 linhas, fica sem figura.
+- O gráfico é uma heurística. Série com categoria e data ao mesmo tempo fica sem figura; barras vão até 40 categorias e séries no tempo até 400 pontos.
 - Parada que atravessasse dois turnos seria contada no turno do início. O gerador não cria esse caso.
 - Não há microparada, operador, lote de matéria-prima nem custo.
 - O sorteio é mais regular do que uma fábrica real.

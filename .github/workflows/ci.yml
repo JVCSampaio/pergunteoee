@@ -30,3 +30,39 @@ jobs:
 
       - name: Avaliação com o provider mock
         run: uv run python -m pergunteoee.eval.run --provider mock --out /tmp/eval-mock.json
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar uv e Python
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Sincronizar dependências
+        run: uv sync --frozen --all-groups
+
+      - name: Interface web, demo estática e testes de navegador
+        working-directory: web
+        run: |
+          npm ci
+          npm run format:check
+          npm run demo-data
+          npx ng build
+          npx playwright install --with-deps chromium
+          npx playwright test --trace off
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas
+          path: docs/web-*.png

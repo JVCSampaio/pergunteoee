@@ -46,8 +46,10 @@ _LABELS = {
 }
 
 
-def build_chart(frame: pd.DataFrame) -> go.Figure | None:
-    if frame is None or frame.empty or not (2 <= len(frame) <= 40):
+def chart_spec(frame: pd.DataFrame) -> dict | None:
+    """The chart the result's shape asks for, as data. Streamlit draws it with Plotly; the
+    web interface draws it in SVG. One rule, two renderers."""
+    if frame is None or frame.empty or len(frame) < 2:
         return None
     dimensions = [column for column in frame.columns if _is_dimension(frame[column])]
     measures = [column for column in frame.columns if _is_measure(frame[column])]
@@ -57,11 +59,31 @@ def build_chart(frame: pd.DataFrame) -> go.Figure | None:
     varying = [column for column in dimensions if frame[column].nunique(dropna=False) > 1]
     temporal = [column for column in varying if _is_temporal(frame[column])]
     discrete = [column for column in varying if column not in temporal]
-    if len(temporal) == 1 and not discrete:
-        return _line(frame, temporal[0], measures)
-    if len(discrete) == 1 and not temporal:
-        return _bar(frame, discrete[0], measures)
-    return None
+    # A day-by-day series reads well as a line up to a year of points; more than 40 bars
+    # stop being comparable.
+    if len(temporal) == 1 and not discrete and len(frame) <= 400:
+        kind, axis = "line", temporal[0]
+    elif len(discrete) == 1 and not temporal and len(frame) <= 40:
+        kind, axis = "bar", discrete[0]
+    else:
+        return None
+    return {
+        "kind": kind,
+        "x": str(axis),
+        "measures": [str(m) for m in measures],
+        "ratio": _ratios(frame, measures),
+        "title": f"{_joined(measures)} por {_label(axis).lower()}",
+        "labels": {str(name): _label(name) for name in [axis, *measures]},
+    }
+
+
+def build_chart(frame: pd.DataFrame) -> go.Figure | None:
+    spec = chart_spec(frame)
+    if spec is None:
+        return None
+    if spec["kind"] == "line":
+        return _line(frame, spec["x"], spec["measures"])
+    return _bar(frame, spec["x"], spec["measures"])
 
 
 def _is_dimension(series: pd.Series) -> bool:
